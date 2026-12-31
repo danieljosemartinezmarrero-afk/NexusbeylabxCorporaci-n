@@ -1,0 +1,6 @@
+{
+  "name": "BEYLAB X",
+  "description": "Plataforma deportiva global de Beyblade con perfiles privados encriptados, comunidad pública segura sin mensajería privada, moderación inteligente y aprendizaje colectivo continuo.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

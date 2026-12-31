@@ -1,0 +1,506 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly visible player profile with zero PII (no email, no real age, no private history).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "bio": { "type": "string", "maxLength": 280 },
+        "country": { "type": "string", "maxLength": 64 },
+        "experienceLevel": { "type": "string", "enum": ["principiante", "intermedio", "avanzado", "competitivo"] },
+        "preferredGeneration": { "type": "string", "enum": ["X", "Burst", "Metal", "Plastic", "Mixta"] },
+        "avatarMediaId": { "type": "string", "maxLength": 128 },
+        "avatarStatus": { "type": "string", "enum": ["none", "approved", "pending", "rejected", "needs_review"] },
+        "sportsGoals": { "type": "string", "maxLength": 240 },
+        "showPublicCountry": { "type": "boolean" },
+        "isBanned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "experienceLevel", "preferredGeneration", "avatarStatus", "showPublicCountry", "isBanned", "createdAt", "updatedAt"]
+    },
+    "PrivateSettings": {
+      "title": "PrivateSettings",
+      "description": "Strictly owner-only privacy preferences, consent controls, and AES-256-GCM encrypted sensitive notes.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "allowPersonalizedAI": { "type": "boolean" },
+        "allowCollectiveLearning": { "type": "boolean" },
+        "voiceEnabled": { "type": "boolean" },
+        "encryptedVaultCiphertext": { "type": "string", "maxLength": 16000 },
+        "encryptedVaultIv": { "type": "string", "maxLength": 128 },
+        "encryptedVaultTag": { "type": "string", "maxLength": 128 },
+        "encryptionAlg": { "type": "string", "enum": ["aes-256-gcm", "none"] },
+        "minorSafetyAcknowledged": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "allowPersonalizedAI", "allowCollectiveLearning", "voiceEnabled", "encryptionAlg", "minorSafetyAcknowledged", "updatedAt"]
+    },
+    "PrivateCombo": {
+      "title": "PrivateCombo",
+      "description": "Owner-only Beyblade combo configuration and experimental notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "generation": { "type": "string", "enum": ["X", "Burst", "Metal", "Plastic"] },
+        "archetype": { "type": "string", "enum": ["Ataque", "Defensa", "Resistencia", "Equilibrio"] },
+        "blade": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "ratchet": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "bit": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "stadium": { "type": "string", "maxLength": 64 },
+        "isFavorite": { "type": "boolean" },
+        "isExperimental": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "wins": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "generation", "archetype", "blade", "ratchet", "bit", "isFavorite", "isExperimental", "wins", "losses", "createdAt", "updatedAt"]
+    },
+    "TrainingLog": {
+      "title": "TrainingLog",
+      "description": "Owner-only training session, battle outcome, video note, or drill progression.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionType": { "type": "string", "enum": ["combate", "fisico", "teorico", "video", "experimento"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "generation": { "type": "string", "enum": ["X", "Burst", "Metal", "Plastic"] },
+        "comboSignature": { "type": "string", "maxLength": 160 },
+        "opponentCombo": { "type": "string", "maxLength": 160 },
+        "stadiumType": { "type": "string", "maxLength": 64 },
+        "outcome": { "type": "string", "enum": ["victoria", "derrota", "empate", "practica"] },
+        "finishType": { "type": "string", "enum": ["xtreme", "over", "burst", "spin", "none"] },
+        "observations": { "type": "string", "maxLength": 600 },
+        "contributedAnonymously": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "sessionType", "title", "generation", "outcome", "finishType", "contributedAnonymously", "createdAt"]
+    },
+    "OwnedPart": {
+      "title": "OwnedPart",
+      "description": "Owner-only inventory item for Beyblade parts owned by the player.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "partType": { "type": "string", "enum": ["Blade", "Ratchet", "Bit", "Bey", "Stadium", "Launcher"] },
+        "generation": { "type": "string", "enum": ["X", "Burst", "Metal", "Plastic"] },
+        "quantity": { "type": "integer" },
+        "condition": { "type": "string", "enum": ["nuevo", "competitivo", "entrenamiento", "desgastado"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "partName", "partType", "generation", "quantity", "condition", "createdAt"]
+    },
+    "AiMemory": {
+      "title": "AiMemory",
+      "description": "Owner-only personalized AI coaching summary and training progression record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "focusArea": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "recommendation": { "type": "string", "minLength": 4, "maxLength": 2400 },
+        "strengths": { "type": "string", "maxLength": 500 },
+        "weaknesses": { "type": "string", "maxLength": 500 },
+        "sourceContext": { "type": "string", "enum": ["coach", "video", "simulator", "progression"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "focusArea", "recommendation", "sourceContext", "createdAt"]
+    },
+    "PublicMedia": {
+      "title": "PublicMedia",
+      "description": "Approved compact image asset (base64 data URL strictly bounded) separated from profile/post documents for quota efficiency.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "purpose": { "type": "string", "enum": ["avatar", "forum"] },
+        "moderationStatus": { "type": "string", "enum": ["approved", "pending", "rejected", "needs_review"] },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "dataUrl": { "type": "string", "minLength": 32, "maxLength": 180000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "purpose", "moderationStatus", "mimeType", "dataUrl", "createdAt"]
+    },
+    "ForumPost": {
+      "title": "ForumPost",
+      "description": "Public community forum post focused exclusively on Beyblade. Zero private messaging.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "authorLevel": { "type": "string", "enum": ["principiante", "intermedio", "avanzado", "competitivo"] },
+        "title": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 8, "maxLength": 2400 },
+        "category": { "type": "string", "enum": ["combos", "estrategia", "pruebas", "preguntas", "generaciones", "competicion", "experimentos"] },
+        "generation": { "type": "string", "enum": ["X", "Burst", "Metal", "Plastic", "Mixta"] },
+        "contentType": { "type": "string", "enum": ["debate", "pregunta", "configuracion", "prueba", "guia"] },
+        "comboSignature": { "type": "string", "maxLength": 160 },
+        "mediaId": { "type": "string", "maxLength": 128 },
+        "moderationStatus": { "type": "string", "enum": ["approved", "pending", "rejected", "needs_review"] },
+        "moderationReason": { "type": "string", "maxLength": 240 },
+        "replyCount": { "type": "integer" },
+        "helpfulCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorLevel", "title", "content", "category", "generation", "contentType", "moderationStatus", "replyCount", "helpfulCount", "createdAt", "updatedAt"]
+    },
+    "ForumReply": {
+      "title": "ForumReply",
+      "description": "Public reply to a community forum post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "content": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "moderationStatus": { "type": "string", "enum": ["approved", "pending", "rejected", "needs_review"] },
+        "moderationReason": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorUsername", "content", "moderationStatus", "createdAt"]
+    },
+    "ModerationQueueItem": {
+      "title": "ModerationQueueItem",
+      "description": "Pending, rejected, or uncertain image/post item awaiting moderation review or appeal.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUsername": { "type": "string", "maxLength": 32 },
+        "itemType": { "type": "string", "enum": ["avatar", "forum_image", "forum_post", "forum_reply"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "parentPostId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "needs_review", "approved", "rejected"] },
+        "aiReason": { "type": "string", "maxLength": 320 },
+        "aiFlags": { "type": "string", "maxLength": 300 },
+        "previewText": { "type": "string", "maxLength": 400 },
+        "appealReason": { "type": "string", "maxLength": 400 },
+        "appealRequested": { "type": "boolean" },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ownerUsername", "itemType", "status", "aiReason", "appealRequested", "createdAt", "updatedAt"]
+    },
+    "ContentReport": {
+      "title": "ContentReport",
+      "description": "Player-submitted report for abuse, PII exposure, spam, or off-topic content.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["post", "reply", "profile", "moderation_decision"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "enum": ["acoso", "datos_personales", "contenido_inapropiado", "contacto_privado", "spam_estafa", "fuera_de_tema", "apelacion"] },
+        "details": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "reviewing", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "ModerationAuditLog": {
+      "title": "ModerationAuditLog",
+      "description": "Admin-only immutable audit log of moderation and enforcement actions.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "enum": ["approve_item", "reject_item", "delete_post", "delete_reply", "ban_user", "unban_user", "resolve_report", "dismiss_report"] },
+        "targetType": { "type": "string", "maxLength": 48 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "note": { "type": "string", "maxLength": 320 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "action", "targetType", "targetId", "createdAt"]
+    },
+    "CollectiveKnowledge": {
+      "title": "CollectiveKnowledge",
+      "description": "De-identified, aggregated sports performance insight. Contains ZERO user identifiers or private logs.",
+      "type": "object",
+      "properties": {
+        "comboSignature": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "generation": { "type": "string", "enum": ["X", "Burst", "Metal", "Plastic"] },
+        "blade": { "type": "string", "maxLength": 64 },
+        "ratchet": { "type": "string", "maxLength": 48 },
+        "bit": { "type": "string", "maxLength": 48 },
+        "stadiumType": { "type": "string", "maxLength": 64 },
+        "sampleCount": { "type": "integer" },
+        "winCount": { "type": "integer" },
+        "burstCount": { "type": "integer" },
+        "overCount": { "type": "integer" },
+        "xtremeCount": { "type": "integer" },
+        "spinCount": { "type": "integer" },
+        "evidenceStatus": { "type": "string", "enum": ["observacion", "hipotesis", "conclusion_respaldada", "contradictorio", "desactualizado"] },
+        "aiSynthesis": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["comboSignature", "generation", "stadiumType", "sampleCount", "winCount", "burstCount", "overCount", "xtremeCount", "spinCount", "evidenceStatus", "updatedAt"]
+    },
+    "CustomStadium": {
+      "title": "CustomStadium",
+      "description": "Owner-only custom stadium profile for testing and simulation.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "diameterCm": { "type": "number" },
+        "railAggression": { "type": "integer" },
+        "surfaceFriction": { "type": "integer" },
+        "pocketDepth": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "diameterCm", "railAggression", "surfaceFriction", "pocketDepth", "createdAt"]
+    },
+    "UserBan": {
+      "title": "UserBan",
+      "description": "Active user suspension record managed strictly by admins.",
+      "type": "object",
+      "properties": {
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "bannedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUid", "reason", "bannedBy", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Registry of platform moderators/admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin", "moderator"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Competitive Beyblade team with 4-5 starters and up to 3 substitutes.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "emblemKey": { "type": "string", "enum": ["rotor", "shield", "apex", "orbit", "bolt", "crest"] },
+        "description": { "type": "string", "maxLength": 360 },
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "starterLimit": { "type": "integer" },
+        "substituteLimit": { "type": "integer" },
+        "starterCount": { "type": "integer" },
+        "subCount": { "type": "integer" },
+        "privacyMode": { "type": "string", "enum": ["publico_stats", "solo_equipo"] },
+        "totalMatches": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "tournamentsPlayed": { "type": "integer" },
+        "championships": { "type": "integer" },
+        "seasonLabel": { "type": "string", "maxLength": 32 },
+        "achievements": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "emblemKey", "adminUid", "starterLimit", "substituteLimit", "starterCount", "subCount", "privacyMode", "totalMatches", "wins", "losses", "tournamentsPlayed", "championships", "seasonLabel", "createdAt", "updatedAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Team roster record preserving participation history on leave or removal.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "experienceLevel": { "type": "string", "enum": ["principiante", "intermedio", "avanzado", "competitivo"] },
+        "role": { "type": "string", "enum": ["titular", "suplente"] },
+        "isTeamAdmin": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["activo", "salio", "retirado"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "experienceLevel", "role", "isTeamAdmin", "status", "joinedAt", "updatedAt"]
+    },
+    "TeamInvitation": {
+      "title": "TeamInvitation",
+      "description": "Consent-required team invitation sent by username.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamName": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "teamEmblemKey": { "type": "string", "maxLength": 24 },
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminUsername": { "type": "string", "maxLength": 32 },
+        "invitedUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invitedUsername": { "type": "string", "maxLength": 32 },
+        "slotRole": { "type": "string", "enum": ["titular", "suplente"] },
+        "compositionSnapshot": { "type": "string", "maxLength": 120 },
+        "slotsAvailable": { "type": "integer" },
+        "conditions": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["pendiente", "aceptada", "rechazada", "invalidada"] },
+        "statusNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teamId", "teamName", "teamEmblemKey", "adminUid", "adminUsername", "invitedUid", "invitedUsername", "slotRole", "compositionSnapshot", "slotsAvailable", "conditions", "status", "createdAt", "updatedAt"]
+    },
+    "TeamVote": {
+      "title": "TeamVote",
+      "description": "Democratic equal-weight vote round for team name or emblem.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["nombre", "emblema"] },
+        "title": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["abierta", "cerrada"] },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "winnerOption": { "type": "string", "maxLength": 48 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "closedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teamId", "kind", "title", "status", "createdByUid", "createdAt"]
+    },
+    "TeamVoteBallot": {
+      "title": "TeamVoteBallot",
+      "description": "Single vote per team member per round (doc ID = voter UID prevents duplicates).",
+      "type": "object",
+      "properties": {
+        "voterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "choice": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["voterUid", "choice", "createdAt"]
+    },
+    "TeamSharedItem": {
+      "title": "TeamSharedItem",
+      "description": "Explicitly authorized sports item inside the Team Data Hub (NOT private messaging).",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUsername": { "type": "string", "maxLength": 32 },
+        "category": { "type": "string", "enum": ["combo", "configuracion", "estadistica", "resultado", "video", "analisis", "progreso", "experimento", "estrategia", "anuncio"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "summary": { "type": "string", "minLength": 4, "maxLength": 800 },
+        "comboSignature": { "type": "string", "maxLength": 160 },
+        "generation": { "type": "string", "enum": ["X", "Burst", "Metal", "Plastic", "Mixta"] },
+        "verifiedSource": { "type": "string", "enum": ["verificado", "manual", "estimacion"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teamId", "ownerUid", "ownerUsername", "category", "title", "summary", "verifiedSource", "createdAt"]
+    },
+    "TeamAiPlan": {
+      "title": "TeamAiPlan",
+      "description": "Group AI coaching plan derived strictly from explicitly shared team items.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "focusArea": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "maxLength": 2400 },
+        "dataBasisNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teamId", "createdByUid", "focusArea", "summary", "dataBasisNote", "createdAt"]
+    },
+    "TeamTournament": {
+      "title": "TeamTournament",
+      "description": "Multi-format team tournament supporting 2v2, 4v4, 5v5, groups, elimination, or leagues.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "organizerType": { "type": "string", "enum": ["oficial", "comunitario"] },
+        "format": { "type": "string", "enum": ["2v2", "4v4", "5v5", "eliminacion_directa", "fase_grupos", "liga_temporada"] },
+        "requiredStarters": { "type": "integer" },
+        "maxSubstitutes": { "type": "integer" },
+        "rulesSummary": { "type": "string", "minLength": 8, "maxLength": 400 },
+        "seasonLabel": { "type": "string", "maxLength": 32 },
+        "startDateLabel": { "type": "string", "maxLength": 48 },
+        "status": { "type": "string", "enum": ["abierto", "en_curso", "finalizado"] },
+        "championTeamName": { "type": "string", "maxLength": 48 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "organizerType", "format", "requiredStarters", "maxSubstitutes", "rulesSummary", "seasonLabel", "startDateLabel", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "TeamTournamentEntry": {
+      "title": "TeamTournamentEntry",
+      "description": "Enrolled team roster snapshot for a specific tournament.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamName": { "type": "string", "maxLength": 48 },
+        "registeredByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "wins": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "points": { "type": "integer" },
+        "registeredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teamId", "teamName", "registeredByUid", "wins", "losses", "points", "registeredAt"]
+    },
+    "TeamTournamentMatch": {
+      "title": "TeamTournamentMatch",
+      "description": "Team tournament pairing or recorded result with source verification label.",
+      "type": "object",
+      "properties": {
+        "roundLabel": { "type": "string", "maxLength": 40 },
+        "teamAId": { "type": "string", "maxLength": 128 },
+        "teamAName": { "type": "string", "maxLength": 48 },
+        "teamBId": { "type": "string", "maxLength": 128 },
+        "teamBName": { "type": "string", "maxLength": 48 },
+        "scoreA": { "type": "integer" },
+        "scoreB": { "type": "integer" },
+        "winnerTeamId": { "type": "string", "maxLength": 128 },
+        "sourceType": { "type": "string", "enum": ["oficial", "comunitario", "manual"] },
+        "status": { "type": "string", "enum": ["programado", "finalizado"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roundLabel", "teamAId", "teamAName", "teamBId", "teamBName", "scoreA", "scoreB", "sourceType", "status", "createdAt"]
+    },
+    "SystemNotification": {
+      "title": "SystemNotification",
+      "description": "One-way system event notification (invitations, departures, removals, vote results). NOT user-to-user messaging.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["invitacion", "salida_miembro", "retiro_miembro", "votacion_cerrada", "plaza_llena", "torneo"] },
+        "title": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "maxLength": 320 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "kind", "title", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{uid}": { "schema": { "$ref": "#/entities/PublicProfile" }, "description": "Public player cards without PII." },
+    "/users/{uid}/private/settings": { "schema": { "$ref": "#/entities/PrivateSettings" }, "description": "Owner-only privacy consents and encrypted vault." },
+    "/users/{uid}/privateCombos/{comboId}": { "schema": { "$ref": "#/entities/PrivateCombo" }, "description": "Owner-only combo lab items." },
+    "/users/{uid}/trainingLogs/{logId}": { "schema": { "$ref": "#/entities/TrainingLog" }, "description": "Owner-only training and combat logs." },
+    "/users/{uid}/parts/{partId}": { "schema": { "$ref": "#/entities/OwnedPart" }, "description": "Owner-only parts inventory." },
+    "/users/{uid}/aiMemory/{memoryId}": { "schema": { "$ref": "#/entities/AiMemory" }, "description": "Owner-only personalized AI memory." },
+    "/users/{uid}/stadiums/{stadiumId}": { "schema": { "$ref": "#/entities/CustomStadium" }, "description": "Owner-only custom stadiums." },
+    "/publicMedia/{mediaId}": { "schema": { "$ref": "#/entities/PublicMedia" }, "description": "Approved image media separated from primary docs." },
+    "/forumPosts/{postId}": { "schema": { "$ref": "#/entities/ForumPost" }, "description": "Global public Beyblade forum posts." },
+    "/forumPosts/{postId}/replies/{replyId}": { "schema": { "$ref": "#/entities/ForumReply" }, "description": "Public replies nested under forum posts." },
+    "/moderationQueue/{queueId}": { "schema": { "$ref": "#/entities/ModerationQueueItem" }, "description": "Moderation review and appeal queue." },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/ContentReport" }, "description": "User-submitted reports and appeals." },
+    "/moderationAuditLogs/{logId}": { "schema": { "$ref": "#/entities/ModerationAuditLog" }, "description": "Admin-only audit trail." },
+    "/collectiveKnowledge/{insightId}": { "schema": { "$ref": "#/entities/CollectiveKnowledge" }, "description": "Anonymized aggregate collective AI learning insights." },
+    "/bans/{uid}": { "schema": { "$ref": "#/entities/UserBan" }, "description": "Admin-managed user suspension registry." },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Admin role lookup collection." },
+    "/teams/{teamId}": { "schema": { "$ref": "#/entities/Team" }, "description": "BEYLAB X TEAM sports teams." },
+    "/teams/{teamId}/members/{memberUid}": { "schema": { "$ref": "#/entities/TeamMember" }, "description": "Active and historical roster members." },
+    "/teams/{teamId}/votes/{voteId}": { "schema": { "$ref": "#/entities/TeamVote" }, "description": "Democratic name and emblem votes." },
+    "/teams/{teamId}/votes/{voteId}/ballots/{voterUid}": { "schema": { "$ref": "#/entities/TeamVoteBallot" }, "description": "One ballot per member per round." },
+    "/teams/{teamId}/sharedData/{itemId}": { "schema": { "$ref": "#/entities/TeamSharedItem" }, "description": "Explicitly authorized team data hub entries." },
+    "/teams/{teamId}/aiPlans/{planId}": { "schema": { "$ref": "#/entities/TeamAiPlan" }, "description": "AI group coaching plans." },
+    "/teamInvitations/{inviteId}": { "schema": { "$ref": "#/entities/TeamInvitation" }, "description": "Consent-based team invitations." },
+    "/teamTournaments/{tournamentId}": { "schema": { "$ref": "#/entities/TeamTournament" }, "description": "Team tournaments and leagues." },
+    "/teamTournaments/{tournamentId}/entries/{teamId}": { "schema": { "$ref": "#/entities/TeamTournamentEntry" }, "description": "Enrolled teams per tournament." },
+    "/teamTournaments/{tournamentId}/matches/{matchId}": { "schema": { "$ref": "#/entities/TeamTournamentMatch" }, "description": "Team tournament matches and verified results." },
+    "/teamNotifications/{notifId}": { "schema": { "$ref": "#/entities/SystemNotification" }, "description": "One-way system notifications (no DM)." }
+  }
+}
